@@ -1,0 +1,195 @@
+*Heading
+** Tower Crane Analysis - Ödev #2
+** Units: N, mm, MPa, kg/mm^3
+** 
+*Preprint, echo=NO, model=NO, history=NO, contact=NO
+
+**
+** PARTS
+**
+*Part, name=TowerCrane
+*Node
+** Base nodes (Foundation level Y=0)
+1,  -650,    0,  -650
+2,   650,    0,  -650
+3,   650,    0,   650
+4,  -650,    0,   650
+** Tower top nodes (Y=48500 mm)
+5,  -650,  48500,  -650
+6,   650,  48500,  -650
+7,   650,  48500,   650
+8,  -650,  48500,   650
+** Intermediate nodes at mid-height (Y=24250 mm)
+9,  -650,  24250,  -650
+10,  650,  24250,  -650
+11,  650,  24250,   650
+12, -650,  24250,   650
+** Jib end (front arm) - 11700 mm from tower center
+13, 11700,  48500,  0
+** Counter jib end (rear arm) - 15200 mm from tower center
+14, -15200,  48500,  0
+** Jib suspension rod attachment points
+15, 5850,   48500,  0
+16, 2925,   48500,  0
+** Tower top center point for suspension rods
+17, 0,     48500,  0
+**
+*Element, type=B31
+** Vertical columns (1-4)
+1,  1,  9
+2,  2,  10
+3,  3,  11
+4,  4,  12
+5,  9,  5
+6,  10, 6
+7,  11, 7
+8,  12, 8
+** Horizontal braces - Bottom (Y=0)
+9,   1,  2
+10,  2,  3
+11,  3,  4
+12,  4,  1
+** Horizontal braces - Mid (Y=24250)
+13,  9,  10
+14,  10, 11
+15,  11, 12
+16,  12, 9
+** Horizontal braces - Top (Y=48500)
+17,  5,  6
+18,  6,  7
+19,  7,  8
+20,  8,  5
+** Diagonal braces - Front face (nodes 1-2-5-6)
+21,  1,  10
+22,  2,  9
+23,  9,  6
+24,  10, 5
+** Diagonal braces - Right face (nodes 2-3-6-7)
+25,  2,  11
+26,  3,  10
+27,  10, 7
+28,  11, 6
+** Diagonal braces - Back face (nodes 3-4-7-8)
+29,  3,  12
+30,  4,  11
+31,  11, 8
+32,  12, 7
+** Diagonal braces - Left face (nodes 4-1-8-5)
+33,  4,  9
+34,  1,  12
+35,  12, 5
+36,  9,  8
+** Jib (front arm)
+37,  5,  13
+38,  6,  13
+** Counter jib (rear arm)
+39,  7,  14
+40,  8,  14
+** Jib suspension rods
+41,  17, 16
+42,  16, 15
+43,  15, 13
+** Cross braces on jib
+44,  5,  16
+45,  6,  15
+** Tower cross at top
+46,  5,  8
+47,  6,  7
+*Nset, nset=AllNodes
+1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17
+*Elset, elset=AllElements
+1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47
+*Elset, elset=VerticalColumns
+1,2,3,4,5,6,7,8
+*Elset, elset=JibElements
+37,38,41,42,43,44,45
+*Nset, nset=BaseNodes
+1,2,3,4
+*Nset, nset=LoadNode_JibTip
+13
+*Nset, nset=LoadNode_CounterJibTip
+14
+*Nset, nset=SuspensionNodes
+15,16,17
+*End Part
+
+**
+** ASSEMBLY
+**
+*Assembly, name=Assembly
+*Instance, name=TowerCrane_1, part=TowerCrane
+*End Instance
+
+**
+** MATERIAL
+**
+*Material, name=Steel
+*Elastic
+  2.0e5,  0.3
+*Density
+  7.85e-9
+
+**
+** BEAM SECTION
+**
+** I-beam cross-section with dimensions:
+** a=100mm, b=200mm, t1=10mm, t2=20mm (scaled for safety)
+*Beam Section, elset=TowerCrane_1.AllElements, material=Steel, section=I
+  100., 200., 10., 20., 10., 20.
+*Beam General Section, elset=TowerCrane_1.JibElements, material=Steel, section=I
+  80., 160., 8., 16., 8., 16.
+** Beam orientation (n1 direction = global Y)
+*Orientation, name=BeamOrient
+1., 0., 0., 0., 1., 0.
+*Beam Section, elset=TowerCrane_1.JibElements, material=Steel, section=I
+  80., 160., 8., 16., 8., 16.
+*Beam Section, elset=TowerCrane_1.VerticalColumns, material=Steel, section=I
+  120., 240., 12., 24., 12., 24.
+*Assign Section, elset=TowerCrane_1.AllElements, section=BeamOrient
+
+**
+** STEP 1: Main Loading (Yükleme)
+**
+*Step, name=MainLoad, nlgeom=NO
+*Static
+1., 1., 1e-5, 1.
+**
+** BOUNDARY CONDITIONS
+** Fixed support at base nodes
+*Boundary
+TowerCrane_1.BaseNodes, 1, 6, 0.
+**
+** LOADS - Main load: 5000 N downward at jib tip
+*Cload
+TowerCrane_1.LoadNode_JibTip, 3, -5000.
+**
+** OUTPUT REQUESTS
+*Output, field
+*Node Output
+U, RF
+*Element Output
+S, E, SF
+*End Step
+
+**
+** STEP 2: Counter Loading (Karşıt Yükleme)
+**
+*Step, name=CounterLoad, nlgeom=NO
+*Static
+1., 1., 1e-5, 1.
+**
+** Same boundary conditions apply
+*Boundary
+TowerCrane_1.BaseNodes, 1, 6, 0.
+**
+** COUNTER LOAD: 5000 N upward at jib tip (opposite direction)
+*Cload
+TowerCrane_1.LoadNode_JibTip, 3, 5000.
+**
+** OUTPUT
+*Output, field
+*Node Output
+U, RF
+*Element Output
+S, E, SF
+*End Step
