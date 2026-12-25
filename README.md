@@ -30,7 +30,7 @@ A comprehensive suite of **Finite Element Analysis (FEA)** structural simulation
 ### Case 1: 34-Instance Coupled Robotic Exoskeleton & `C3D10` Component FEA
 | 34-Instance Coupled Assembly Von Mises (`11.35 MPa`) | Critical Load-Bearing Components (`P06`, `P07`, `P17_A/B`) |
 | :---: | :---: |
-| <img src="./case4_wrist_rehab_full_assembly/images/01_App_FullAssembly_VonMises.png" width="430" /> | <img src="./case4_wrist_rehab_full_assembly/images/Fig_4_3c_Secondary_FEA_Clean.png" width="430" /> |
+| <img src="./case4_wrist_rehab_full_assembly/images/FullAssembly_VonMises_Clean.png" width="430" /> | <img src="./case4_wrist_rehab_full_assembly/images/Fig_4_3c_Secondary_FEA_Clean.png" width="430" /> |
 
 ### Case 2: 6m Steel Truss Tower (`433` Beam Elements)
 | Finite Element Mesh | Von Mises Stress (`17.86 MPa`) | Displacement (`4.75 mm`) |
